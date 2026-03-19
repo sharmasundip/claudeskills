@@ -1,0 +1,23 @@
+{
+  "skill_name": "api-design-reviewer",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "Review this API spec for my e-commerce platform:\n\nPOST /api/getProducts - returns all products, accepts JSON body with filters\nPOST /api/createOrder - creates an order, returns 200 with {success: true}\nGET /api/user/{user_id}/getOrderHistory?page=1&size=50 - returns order list\nPOST /api/deleteProduct/{id} - deletes a product\nGET /api/product-details/{id} - returns product with all related data (reviews, inventory, pricing, shipping options)\n\nAll endpoints return {success: true/false, data: ..., message: '...'} and require an API key passed as a query parameter ?apiKey=xxx. No versioning yet. Errors just return {success: false, message: 'Something went wrong'}.",
+      "expected_output": "A scored markdown report (api-review.md) and an HTML report (api-review.html) identifying issues like: verbs in URLs, POST misuse for reads/deletes, inconsistent naming (camelCase vs kebab-case), API key in query string, generic error messages, no pagination metadata, bloated product-details response, no versioning strategy, offset-based pagination on potentially large datasets.",
+      "files": []
+    },
+    {
+      "id": 1,
+      "prompt": "Hey, can you look at this GraphQL schema and tell me if there are any design issues?\n\ntype Query {\n  getUser(id: ID!): User\n  getAllUsers(offset: Int, limit: Int): [User!]!\n  searchUsers(query: String!): [User!]!\n}\n\ntype Mutation {\n  createUser(name: String!, email: String!, password: String!, role: String): User!\n  updateUser(id: ID!, name: String, email: String, password: String, role: String, address: String, phone: String, avatar: String, bio: String, settings: String): User!\n  deleteUser(id: ID!): Boolean!\n}\n\ntype User {\n  id: ID!\n  name: String!\n  email: String!\n  password: String!\n  role: String!\n  orders: [Order!]!\n  reviews: [Review!]!\n  address: String\n  created_at: String\n  updated_at: String\n}",
+      "expected_output": "A scored report catching: password exposed in User type, 'get' prefix unnecessary in GraphQL queries, no input types used (updateUser has too many args), no pagination on orders/reviews (N+1 risk), mixed naming (created_at snake_case vs camelCase elsewhere), offset pagination, no connection pattern, deleteUser returns Boolean instead of deleted entity, no depth/complexity limits mentioned, String for dates instead of custom scalar.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "I'm designing a REST API for an internal task management tool. Here's what I have so far - is this solid?\n\nGET    /v1/tasks                    - list tasks (supports ?status=open&assignee=user123&sort=-created_at&cursor=abc123&limit=25)\nPOST   /v1/tasks                    - create task (requires Idempotency-Key header)\nGET    /v1/tasks/{task_id}           - get task details\nPATCH  /v1/tasks/{task_id}           - update task (supports If-Match ETag)\nDELETE /v1/tasks/{task_id}           - delete task (returns 204)\nPOST   /v1/tasks/{task_id}/comments  - add comment\nGET    /v1/tasks/{task_id}/comments  - list comments (paginated)\n\nAuth: Bearer JWT tokens. Rate limiting headers included. Errors follow RFC 7807 Problem Details. All timestamps ISO 8601.",
+      "expected_output": "A report that recognizes this is a well-designed API (likely 7-8+ overall). Should praise: cursor-based pagination, idempotency keys, ETag support, RFC 7807 errors, proper versioning, correct HTTP methods, clean resource naming. Might suggest: bulk operations, field selection/sparse fieldsets, HATEOAS links, async patterns for potential long-running operations, webhook support for task status changes.",
+      "files": []
+    }
+  ]
+}

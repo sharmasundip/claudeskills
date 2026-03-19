@@ -1,0 +1,8 @@
+# OS generated files
+.DS_Store
+__MACOSX/
+
+# Evaluation outputs
+*.html
+*.zip
+output/
